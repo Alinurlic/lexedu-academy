@@ -287,61 +287,6 @@ export const SUBJECTS: Subject[] = [
       t('sat-geometry', 'Geometry and Trigonometry', ['Area and volume', 'Right triangles', 'Circles'], 'повторить формулы площадей, объёмов и окружности'),
     ],
   },
-  // ---------- IELTS ----------
-  {
-    id: 'ielts-listening',
-    name: 'IELTS Listening',
-    short: 'L',
-    icon: 'headphones',
-    color: '#1baf7a',
-    kind: 'section',
-    track: 'ielts',
-    topics: [
-      t('il-social', 'Parts 1–2: everyday situations', ['Form completion', 'Multiple choice'], 'записывать числа, имена и даты без ошибок'),
-      t('il-academic', 'Parts 3–4: academic context', ['Discussion', 'Lecture notes'], 'следить за ключевыми словами-сигналами в лекции'),
-    ],
-  },
-  {
-    id: 'ielts-reading',
-    name: 'IELTS Reading',
-    short: 'R',
-    icon: 'book',
-    color: '#6250d6',
-    kind: 'section',
-    track: 'ielts',
-    topics: [
-      t('ir-tfng', 'True / False / Not Given', ['Factual statements'], 'различать «Not Given» и «False»'),
-      t('ir-mcq', 'Multiple choice', ['Detail', 'Main idea'], 'проверять каждый вариант по тексту'),
-      t('ir-completion', 'Sentence / summary completion', ['Gap filling'], 'соблюдать лимит слов и точное написание'),
-    ],
-  },
-  {
-    id: 'ielts-writing',
-    name: 'IELTS Writing',
-    short: 'W',
-    icon: 'pen',
-    color: '#eda100',
-    kind: 'section',
-    track: 'ielts',
-    topics: [
-      t('iw-task1', 'Task 1: visual data', ['Charts', 'Processes', 'Maps'], 'писать overview и сравнивать ключевые данные'),
-      t('iw-task2', 'Task 2: essay', ['Opinion', 'Discussion', 'Problem–solution'], 'чётко формулировать позицию и развивать аргументы'),
-    ],
-  },
-  {
-    id: 'ielts-speaking',
-    name: 'IELTS Speaking',
-    short: 'S',
-    icon: 'mic',
-    color: '#e34948',
-    kind: 'section',
-    track: 'ielts',
-    topics: [
-      t('is-part1', 'Part 1: introduction', ['Familiar topics'], 'отвечать развёрнуто, 2–3 предложения'),
-      t('is-part2', 'Part 2: long turn', ['Cue card'], 'использовать минуту подготовки и план'),
-      t('is-part3', 'Part 3: discussion', ['Abstract ideas'], 'приводить причины, примеры и сравнения'),
-    ],
-  },
 ];
 
 export const SUBJECT_MAP = Object.fromEntries(SUBJECTS.map((s) => [s.id, s])) as Record<SubjectId, Subject>;
@@ -447,7 +392,6 @@ export const UNT_MAX = 140;
 export const TRACKS: { id: import('@/types').Track; name: string; full: string; scale: string }[] = [
   { id: 'ent', name: 'ЕНТ', full: 'Единое национальное тестирование', scale: '0–140 баллов' },
   { id: 'sat', name: 'SAT', full: 'Digital SAT', scale: '400–1600' },
-  { id: 'ielts', name: 'IELTS', full: 'IELTS Academic', scale: 'Band 0–9' },
 ];
 
 for (const tk of TRACKS) {

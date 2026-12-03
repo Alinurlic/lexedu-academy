@@ -88,23 +88,15 @@ export function useWeeklyGoals() {
   return useMemo(() => weeklyGoals({ attempts, studyLog, exams, profile }), [attempts, studyLog, exams, profile]);
 }
 
-/** Прогноз и цель для активного трека (ЕНТ / SAT / IELTS). */
+/** Прогноз и цель для активного трека (ЕНТ / SAT). */
 export function useTrackPrediction(trackOverride?: Track) {
   const attempts = useAppStore((s) => s.attempts);
   const profile = useAppStore((s) => s.profile);
   const examFormat = useAppStore((s) => s.examFormat);
-  const essayAttempts = useAppStore((s) => s.essayAttempts);
-  const exams = useAppStore((s) => s.exams);
-  const questions = useAllQuestions();
   const track = trackOverride ?? profile.activeTrack ?? 'ent';
   return useMemo(() => {
-    const qmap = new Map(questions.map((q) => [q.id, q]));
-    const essayBands = [
-      ...exams.flatMap((e) => Object.entries(e.essays ?? {}).flatMap(([qid, g]) => (typeof g.band === 'number' && qmap.get(qid) ? [{ subject: qmap.get(qid)!.subject, band: g.band, date: e.finishedAt }] : []))),
-      ...essayAttempts.flatMap((a) => (a.band !== null && qmap.get(a.questionId) ? [{ subject: qmap.get(a.questionId)!.subject, band: a.band, date: a.date }] : [])),
-    ].sort((a, b) => a.date.localeCompare(b.date));
-    const prediction = predictTrack(track, attempts, profile, examFormat, essayBands);
+    const prediction = predictTrack(track, attempts, profile, examFormat);
     const tp = trackProfile(profile, track);
     return { track, prediction, target: tp.target, trackProfile: tp };
-  }, [attempts, profile, examFormat, essayAttempts, exams, questions, track]);
+  }, [attempts, profile, examFormat, track]);
 }

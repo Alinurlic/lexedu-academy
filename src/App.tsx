@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from '@/lib/auth';
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { BankGate } from '@/components/BankGate';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { Toaster } from '@/components/Toaster';
@@ -31,7 +31,6 @@ const Admin = lazy(() => import('@/pages/Admin'));
 const Login = lazy(() => import('@/pages/Login'));
 const Onboarding = lazy(() => import('@/pages/Onboarding'));
 const Landing = lazy(() => import('@/pages/Landing'));
-const Studio = lazy(() => import('@/pages/Studio'));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null as Error | null };
@@ -118,7 +117,7 @@ export function App() {
               <Route path="questions" element={<Suspense fallback={<PageSkeleton />}><Questions /></Suspense>} />
               <Route path="admin" element={<Suspense fallback={<PageSkeleton />}><Admin /></Suspense>} />
               <Route path="account" element={<Suspense fallback={<PageSkeleton />}><Login /></Suspense>} />
-              <Route path="studio" element={<Suspense fallback={<PageSkeleton />}><Studio /></Suspense>} />
+              <Route path="studio" element={<Navigate to="/" replace />} />
               <Route path="*" element={<Suspense fallback={<PageSkeleton />}><NotFound /></Suspense>} />
             </Route>
           </Routes>

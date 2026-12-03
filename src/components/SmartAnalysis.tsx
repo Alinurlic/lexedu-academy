@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AlertTriangle, ArrowRight, CalendarPlus, CheckCircle2, Info, Sparkles, TrendingUp, XCircle } from 'lucide-react';
+import { AlertTriangle, ArrowRight, CalendarPlus, CheckCircle2, Info, ClipboardList, TrendingUp, XCircle } from 'lucide-react';
 import { Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ConfirmDialog } from '@/components/ui';
 import { Lexi } from '@/components/lexi/Lexi';
 import { useAppStore } from '@/store/useAppStore';
@@ -75,7 +75,7 @@ export function SmartAnalysis({ compact }: { compact?: boolean }) {
           </Button>
           {ai?.enabled && (
             <Button size="sm" onClick={askAi} loading={busy}>
-              <Sparkles /> {tr('План от Lexi (ИИ)')}
+              <ClipboardList /> {tr('План от Lexi (ИИ)')}
             </Button>
           )}
         </div>
@@ -106,7 +106,7 @@ export function SmartAnalysis({ compact }: { compact?: boolean }) {
         {aiPlan && (
           <div className="mt-3 rounded-xl border border-violet/30 bg-violet/5 p-4">
             <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-violet">
-              <Sparkles className="size-4" /> {tr('Персональный план от Lexi (ИИ)')}
+              <ClipboardList className="size-4" /> {tr('Персональный план от Lexi (ИИ)')}
             </div>
             <Markdown text={aiPlan} className="text-sm leading-relaxed" />
             <p className="mt-2 text-[11px] text-muted-foreground">{tr('Сгенерировано ИИ по твоей статистике. Сверяй важные факты с учебником.')}</p>

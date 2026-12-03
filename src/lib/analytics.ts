@@ -227,10 +227,6 @@ export function subjectGenitive(id: SubjectId) {
     kazlit: tr('по казахской литературе'),
     'sat-rw': tr('в SAT Reading & Writing'),
     'sat-math': tr('в SAT Math'),
-    'ielts-listening': tr('в IELTS Listening'),
-    'ielts-reading': tr('в IELTS Reading'),
-    'ielts-writing': tr('в IELTS Writing'),
-    'ielts-speaking': tr('в IELTS Speaking'),
   };
   return g[id];
 }
@@ -294,16 +290,8 @@ export interface TrackPrediction {
   unit: string;
 }
 
-const ieltsFromAcc = (acc: number) => {
-  // доля верных → сырые баллы из 40 → band по распространённой таблице
-  const raw = Math.round(acc * 40);
-  const table: [number, number][] = [[39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5]];
-  for (const [min, band] of table) if (raw >= min) return band;
-  return 2;
-};
-
 /** Прогноз для выбранного трека по реальным ответам ученика. */
-export function predictTrack(track: Track, attempts: Attempt[], profile: Profile, format: ExamFormat = DEFAULT_EXAM_FORMAT, essayBands: { subject: SubjectId; band: number }[] = []): TrackPrediction {
+export function predictTrack(track: Track, attempts: Attempt[], profile: Profile, format: ExamFormat = DEFAULT_EXAM_FORMAT): TrackPrediction {
   const by = groupBySubject(attempts);
   if (track === 'sat') {
     const parts = (['sat-rw', 'sat-math'] as SubjectId[]).map((s) => {
@@ -312,21 +300,6 @@ export function predictTrack(track: Track, attempts: Attempt[], profile: Profile
       return { label: s === 'sat-rw' ? 'Reading & Writing' : 'Math', value: v, max: 800, subject: s, n: arr.length };
     });
     return { track, label: tr('Прогноз SAT'), value: parts.reduce((a, p) => a + p.value, 0), max: 1600, min: 400, parts, enoughData: parts.every((p) => p.n >= 10), unit: '' };
-  }
-  if (track === 'ielts') {
-    const lr = (['ielts-listening', 'ielts-reading'] as SubjectId[]).map((s) => {
-      const arr = by.get(s) ?? [];
-      return { label: s === 'ielts-listening' ? 'Listening' : 'Reading', value: arr.length ? ieltsFromAcc(weightedAccuracy(arr)) : null, max: 9, subject: s, n: arr.length };
-    });
-    const ws = (['ielts-writing', 'ielts-speaking'] as SubjectId[]).map((s) => {
-      const bands = essayBands.filter((e) => e.subject === s).slice(-3).map((e) => e.band);
-      return { label: s === 'ielts-writing' ? 'Writing' : 'Speaking', value: bands.length ? Math.round((bands.reduce((a, b) => a + b, 0) / bands.length) * 2) / 2 : null, max: 9, subject: s, n: bands.length };
-    });
-    const parts = [...lr, ...ws];
-    const known = parts.map((p) => p.value).filter((v): v is number => v !== null);
-    const avg = known.length ? known.reduce((a, b) => a + b, 0) / known.length : 0;
-    const overall = Math.round(avg * 2) / 2;
-    return { track, label: tr('Прогноз IELTS'), value: overall, max: 9, min: 0, parts, enoughData: lr.every((p) => p.n >= 10) && known.length >= 3, unit: 'band' };
   }
   const p = predictScore(attempts, profile, format);
   return { track, label: tr('Прогноз ЕНТ'), value: p.total, max: p.max, min: 0, parts: p.blocks.map((b) => ({ label: b.label, value: Math.round(b.points * 10) / 10, max: b.maxPoints, subject: b.subject })), enoughData: p.enoughData, unit: tr('баллов') };

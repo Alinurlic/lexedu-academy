@@ -221,7 +221,7 @@ export default function Login({ standalone }: { standalone?: boolean }) {
         <Lexi mood={mode === 'up' ? 'graduate' : 'default'} size="sm" decorative />
         <div>
           <h2 className="text-lg font-semibold">{mode === 'in' ? tr('Вход в LexEdu Academy') : mode === 'up' ? tr('Регистрация') : tr('Восстановление пароля')}</h2>
-          <p className="text-sm text-muted-foreground">{mode === 'up' ? tr('Понадобится подтвердить email') : mode === 'reset' ? tr('Пришлём ссылку для нового пароля') : tr('ЕНТ · SAT · IELTS')}</p>
+          <p className="text-sm text-muted-foreground">{mode === 'up' ? tr('Понадобится подтвердить email') : mode === 'reset' ? tr('Пришлём ссылку для нового пароля') : tr('ЕНТ · SAT')}</p>
         </div>
       </div>
       {mode !== 'reset' && <Segmented value={mode as 'in' | 'up'} onChange={(m) => (setMode(m), setErrors({}))} options={[{ value: 'in', label: tr('Вход') }, { value: 'up', label: tr('Регистрация') }]} className="mb-4" />}

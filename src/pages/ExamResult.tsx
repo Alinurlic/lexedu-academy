@@ -7,14 +7,12 @@ import { ChartTooltip, CHART, axisProps } from '@/components/charts';
 import { SubjectIcon } from '@/components/icons';
 import { Explanation, QuestionMeta, QuestionView } from '@/components/QuestionView';
 import { LexiBubble } from '@/components/lexi/Lexi';
-import { EssayGrader } from '@/components/EssayGrader';
 import { lexiSay } from '@/lib/lexi';
 import { useAppStore, useQuestionMap } from '@/store/useAppStore';
 import { checkAnswer, isAnswered } from '@/data/questions';
 import { SUBJECT_MAP, TOPIC_MAP } from '@/data/subjects';
 import { fmtDate, fmtDateTime, fmtDuration } from '@/lib/date';
 import { cn, pct } from '@/lib/utils';
-import { Markdown } from '@/components/Markdown';
 import { MathText } from '@/components/MathText';
 import { tr } from '@/i18n';
 
@@ -25,7 +23,6 @@ export default function ExamResult() {
   const navigate = useNavigate();
   const exams = useAppStore((s) => s.exams);
   const deleteExam = useAppStore((s) => s.deleteExam);
-  const gradeEssay = useAppStore((s) => s.gradeEssay);
   const qmap = useQuestionMap();
   const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<string | null>(null);
@@ -64,10 +61,9 @@ export default function ExamResult() {
     return <EmptyState icon={Trophy} lexi="thinking" title={tr('Экзамен не найден')} description={tr('Возможно, он был удалён.')} action={<Button onClick={() => navigate('/exams')}>{tr('К экзаменам')}</Button>} />;
   }
 
-  // для SAT/IELTS шкала нелинейная (SAT начинается с 400), поэтому процент считаем по верным ответам
+  // для SAT шкала нелинейная (SAT начинается с 400), поэтому процент считаем по верным ответам
   const scaledTrack = !!exam.config.track && exam.config.track !== 'ent';
   const p = scaledTrack ? pct(data.correct, data.rows.length) : pct(exam.score, exam.maxScore);
-  const essayIds = exam.questionIds.filter((id) => qmap.get(id)?.type === 'essay');
   const lexiLine = lexiSay(p >= 80 ? 'examGreat' : p >= 55 ? 'examGood' : 'examWeak');
   const diff = data.prev ? pct(exam.score, exam.maxScore) - pct(data.prev.score, data.prev.maxScore) : null;
   const rows = data.rows.filter((r) => (filter === 'wrong' ? r.answered && !r.correct : filter === 'empty' ? !r.answered : filter === 'flagged' ? r.flagged : true));
@@ -146,38 +142,11 @@ export default function ExamResult() {
         </Card>
       )}
 
-      {essayIds.length > 0 && (
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>{tr('Writing: оценка эссе')}</CardTitle>
-              <CardDescription>{tr('Итоговый band IELTS пересчитается после оценки обоих заданий (Task 2 весит вдвое больше)')}</CardDescription>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {essayIds.map((id) => {
-              const q = qmap.get(id);
-              if (!q || q.type !== 'essay') return null;
-              const text = typeof exam.answers[id] === 'string' ? (exam.answers[id] as string) : '';
-              return (
-                <div key={id} className="space-y-3">
-                  <div className="text-sm font-medium">{q.task === 'writing1' ? 'Task 1' : 'Task 2'}</div>
-                  <p className="whitespace-pre-line rounded-lg bg-secondary/50 p-3 text-sm text-muted-foreground"><MathText text={q.question.split('\n\n|')[0]} /></p>
-                  <div className="max-h-64 overflow-y-auto whitespace-pre-wrap rounded-lg border p-3 text-sm">{text || <span className="text-muted-foreground">{tr('Ответ не написан')}</span>}</div>
-                  <EssayGrader q={q} text={text} existing={exam.essays?.[id]} onGraded={(g) => gradeEssay(exam.id, id, { band: g.band, feedback: g.feedback, self: g.source === 'self' })} />
-                  {exam.essays?.[id]?.feedback && <Markdown text={exam.essays[id].feedback!} className="text-sm text-muted-foreground" />}
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
-      )}
-
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <div>
-              <CardTitle>{exam.config.track === 'sat' ? tr('Разделы SAT') : exam.config.track === 'ielts' ? tr('Секции IELTS') : tr('Баллы по предметам')}</CardTitle>
+              <CardTitle>{exam.config.track === 'sat' ? tr('Разделы SAT') : tr('Баллы по предметам')}</CardTitle>
               <CardDescription>{exam.config.scoring === 'ent' ? tr('Соответствие и множественный выбор — 2 балла (1 при одной ошибке)') : tr('Доля верных ответов по разделам')}</CardDescription>
             </div>
           </CardHeader>

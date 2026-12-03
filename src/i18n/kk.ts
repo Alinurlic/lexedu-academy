@@ -10,5 +10,6 @@ import pagesPublic from './kk/pagesPublic';
 import pagesHome from './kk/pagesHome';
 import pagesStudy from './kk/pagesStudy';
 import pagesMore from './kk/pagesMore';
+import redesign from './kk/redesign';
 
-export const KK: Record<string, string> = { ...subjects, ...components, ...lib, ...pagesPublic, ...pagesHome, ...pagesStudy, ...pagesMore };
+export const KK: Record<string, string> = { ...subjects, ...components, ...lib, ...pagesPublic, ...pagesHome, ...pagesStudy, ...pagesMore, ...redesign };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AlertTriangle, Loader2, RotateCcw, Sparkles } from 'lucide-react';
+import { AlertTriangle, Loader2, RotateCcw, Lightbulb } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { Markdown } from './Markdown';
 import { getExplanation } from '@/lib/explanations';
@@ -30,7 +30,7 @@ export function LexiExplain({ q }: { q: Question }) {
   if (state.status === 'idle')
     return (
       <Button size="sm" variant="secondary" className="mt-3" onClick={() => void load()}>
-        <Sparkles className="text-violet" /> {tr('Подробный разбор от Lexi')}
+        <Lightbulb className="text-violet" /> {tr('Подробный разбор от Lexi')}
       </Button>
     );
 
@@ -57,7 +57,7 @@ export function LexiExplain({ q }: { q: Question }) {
   return (
     <div className="mt-3 rounded-xl border bg-card/70 p-3.5">
       <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-violet">
-        <Sparkles className="size-3.5" /> {tr('Подробный разбор от Lexi')}
+        <Lightbulb className="size-3.5" /> {tr('Подробный разбор от Lexi')}
       </div>
       {d.keyLooksWrong && (
         <div className="mb-2 flex gap-2 rounded-lg bg-warning/10 p-2.5 text-sm text-warning">

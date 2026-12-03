@@ -227,51 +227,6 @@ export function satSectionScore(correct: number, total: number, path: 'easy' | '
   return Math.max(200, Math.min(800, Math.round(raw / 10) * 10));
 }
 
-/* ---------------------------- IELTS ---------------------------- */
-
-/** Распространённые таблицы перевода сырых баллов (из 40) в band. Точные границы зависят от версии теста. */
-const LISTENING_BANDS: [number, number][] = [
-  [39, 9], [37, 8.5], [35, 8], [32, 7.5], [30, 7], [26, 6.5], [23, 6], [18, 5.5], [16, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [2, 2], [1, 1],
-];
-const READING_BANDS: [number, number][] = [
-  [39, 9], [37, 8.5], [35, 8], [33, 7.5], [30, 7], [27, 6.5], [23, 6], [19, 5.5], [15, 5], [13, 4.5], [10, 4], [8, 3.5], [6, 3], [4, 2.5], [2, 2], [1, 1],
-];
-
-export function ieltsBand(kind: 'listening' | 'reading', correct: number, total = 40) {
-  const raw = total ? Math.round((correct / total) * 40) : 0;
-  const table = kind === 'listening' ? LISTENING_BANDS : READING_BANDS;
-  for (const [min, band] of table) if (raw >= min) return band;
-  return 0;
-}
-
-/** Итоговый band IELTS: среднее, округлённое до ближайшей половины (x.25 → x.5, x.75 → x+1). */
-export function ieltsOverall(bands: number[]) {
-  if (!bands.length) return 0;
-  const avg = bands.reduce((a, b) => a + b, 0) / bands.length;
-  return Math.floor(avg * 4 + 0.5 + 1e-9) / 4 >= Math.floor(avg) + 0.75 ? Math.floor(avg) + 1 : Math.floor(avg * 4 + 1e-9) / 4 >= Math.floor(avg) + 0.25 ? Math.floor(avg) + 0.5 : Math.floor(avg);
-}
-
-export function planIelts(questions: Question[], part: 'full' | 'listening' | 'reading' | 'writing'): ExamPlan {
-  const modules: ExamModule[] = [];
-  const by = (s: SubjectId) => questions.filter((q) => q.subject === s);
-  const ordered = (list: Question[]) => {
-    // сохраняем порядок частей: группы по возрастанию ключа (il-p1…p4, ir-p1…p3)
-    const keys = [...new Set(list.map((q) => q.group ?? ''))].sort();
-    return keys.flatMap((k) => list.filter((q) => (q.group ?? '') === k));
-  };
-  if (part === 'full' || part === 'listening') modules.push({ id: uid('mod'), title: 'Listening', subject: 'ielts-listening', questionIds: ordered(by('ielts-listening')).slice(0, 40).map((q) => q.id), timeLimitSec: 32 * 60 });
-  if (part === 'full' || part === 'reading') modules.push({ id: uid('mod'), title: 'Reading', subject: 'ielts-reading', questionIds: ordered(by('ielts-reading')).slice(0, 40).map((q) => q.id), timeLimitSec: 60 * 60 });
-  if (part === 'full' || part === 'writing') {
-    const w = by('ielts-writing').filter((q) => q.type === 'essay');
-    const t1 = shuffle(w.filter((q) => q.type === 'essay' && q.task === 'writing1'))[0];
-    const t2 = shuffle(w.filter((q) => q.type === 'essay' && q.task === 'writing2'))[0];
-    modules.push({ id: uid('mod'), title: 'Writing', subject: 'ielts-writing', questionIds: [t1, t2].filter(Boolean).map((q) => q.id), timeLimitSec: 60 * 60 });
-  }
-  const sections = modules.map((m) => ({ subject: m.subject, count: m.questionIds.length, maxPoints: 9 }));
-  const title = part === 'full' ? tr('IELTS Academic — пробный тест') : `IELTS ${modules[0]?.title ?? ''}`;
-  return { config: { title, kind: part === 'full' ? 'full' : 'subject', sections, timeLimitMin: modules.reduce((s, m) => s + m.timeLimitSec / 60, 0), track: 'ielts', scoring: 'flat' }, modules };
-}
-
 /* ------------------------------------------------------------------ */
 /* Итоговый подсчёт                                                    */
 /* ------------------------------------------------------------------ */
@@ -288,7 +243,6 @@ export function scoreFull(
   modules: { subject: SubjectId; questionIds: string[]; adaptive?: 'easy' | 'hard' }[],
   answers: Record<string, Answer | null>,
   qmap: Map<string, Question>,
-  essays: ExamResult['essays'] = {},
 ): FullScore {
   const track: Track = config.track ?? 'ent';
   const scheme = config.scoring ?? 'flat';
@@ -322,42 +276,6 @@ export function scoreFull(
       score: total,
       maxScore: max,
       scaled: { label: parts.length === 2 ? 'SAT Total' : parts[0]?.label ?? 'SAT', value: total, max, parts: parts.map((p) => ({ label: p.label, value: p.value, max: 800 })), note: tr('Приблизительная оценка по доле верных ответов и пути адаптивного модуля. Официальная шкала College Board рассчитывается методом IRT.') },
-    };
-  }
-
-  if (track === 'ielts') {
-    const parts: { label: string; value: number; max: number }[] = [];
-    const sectionScores: ExamResult['sectionScores'] = [];
-    for (const r of raw) {
-      if (r.subject === 'ielts-listening' || r.subject === 'ielts-reading') {
-        const band = ieltsBand(r.subject === 'ielts-listening' ? 'listening' : 'reading', r.correct, Math.max(r.total, 1));
-        parts.push({ label: r.subject === 'ielts-listening' ? 'Listening' : 'Reading', value: band, max: 9 });
-        sectionScores.push({ subject: r.subject, score: band, maxPoints: 9, correct: r.correct, total: r.total });
-      }
-    }
-    const writingIds = allIds.filter((id) => qmap.get(id)?.subject === 'ielts-writing');
-    if (writingIds.length) {
-      const graded = writingIds.map((id) => essays[id]?.band).filter((b): b is number => typeof b === 'number');
-      // Task 2 весит вдвое больше Task 1
-      let band: number | null = null;
-      if (graded.length === writingIds.length) {
-        const weights = writingIds.map((id) => {
-          const q = qmap.get(id);
-          return q?.type === 'essay' && q.task === 'writing2' ? 2 : 1;
-        });
-        const sum = writingIds.reduce((s, id, i) => s + (essays[id]!.band as number) * weights[i], 0);
-        band = Math.round((sum / weights.reduce((a, b) => a + b, 0)) * 2) / 2;
-      }
-      if (band !== null) parts.push({ label: 'Writing', value: band, max: 9 });
-      sectionScores.push({ subject: 'ielts-writing', score: band ?? 0, maxPoints: 9, correct: graded.length, total: writingIds.length });
-    }
-    const overall = ieltsOverall(parts.map((p) => p.value));
-    const missingWriting = writingIds.length > 0 && !parts.some((p) => p.label === 'Writing');
-    return {
-      sectionScores,
-      score: overall,
-      maxScore: 9,
-      scaled: { label: 'IELTS Overall', value: overall, max: 9, parts, note: tr('Перевод Listening/Reading — по распространённым таблицам (границы немного различаются между версиями теста).{0}', missingWriting ? tr(' Writing ещё не оценён — оцените эссе, чтобы получить итоговый band.') : '') },
     };
   }
 

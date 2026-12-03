@@ -23,7 +23,7 @@ export interface ActivePractice {
 export interface ActiveExam {
   config: ExamConfig;
   modules: ExamModule[];
-  /** Текущий модуль (SAT — 4 модуля, IELTS — секции, ЕНТ — один модуль) */
+  /** Текущий модуль (SAT — 4 модуля, ЕНТ — один модуль) */
   moduleIndex: number;
   /** Индекс вопроса внутри текущего модуля */
   current: number;

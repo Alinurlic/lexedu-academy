@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ArrowRight, Check, ClipboardCheck, Clock, Flame, Gauge, MessageCircleHeart, Sparkles, Target, TrendingUp, Zap } from 'lucide-react';
+import { ArrowRight, Check, ClipboardCheck, Clock, Flame, Gauge, MessageCircleHeart, Star, Target, TrendingUp, Zap } from 'lucide-react';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, EmptyState, Progress, Segmented } from '@/components/ui';
 import { ActivityHeatmap, ChartTooltip, CHART, Legend, RingProgress, axisProps } from '@/components/charts';
 import { SubjectIcon } from '@/components/icons';
 import { SmartAnalysis } from '@/components/SmartAnalysis';
-import { Lexi, LexiBubble } from '@/components/lexi/Lexi';
+import { LexiAvatar, LexiBubble } from '@/components/lexi/Lexi';
 import { useCoreStats, usePreparation, useTrackPrediction, useWeakTopics, useWeeklyGoals } from '@/hooks/useStats';
 import { useAppStore, useStudyQuestions } from '@/store/useAppStore';
 import { useSession } from '@/store/session';
@@ -93,8 +93,8 @@ export default function Dashboard() {
   return (
     <div className="space-y-6">
       {/* Приветствие Lexi */}
-      <Card className="brand-glow relative overflow-hidden">
-        <div className="grid gap-6 p-6 lg:grid-cols-[1fr_auto] lg:p-7">
+      <Card className="relative overflow-hidden">
+        <div className="grid gap-6 p-6 lg:p-7">
           <div className="flex flex-col gap-5">
             <div className="flex flex-wrap items-center gap-2">
               <Badge>
@@ -115,9 +115,12 @@ export default function Dashboard() {
               </h2>
               <p className="mt-1.5 max-w-xl text-muted-foreground">{tr('Продолжай подготовку. Каждый тест приближает тебя к цели.')}</p>
             </div>
-            <div className="max-w-xl rounded-2xl border bg-card/80 p-3.5 text-sm backdrop-blur sm:hidden">
-              <span className="font-semibold text-violet">Lexi: </span>
-              {lexiText}
+            <div className="flex max-w-xl items-start gap-2.5 text-sm text-muted-foreground">
+              <LexiAvatar size={28} className="mt-0.5" />
+              <p>
+                <span className="font-medium text-foreground">Lexi: </span>
+                {lexiText}
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="lg" onClick={startQuick}>
@@ -131,14 +134,6 @@ export default function Dashboard() {
               </Button>
             </div>
           </div>
-          <div className="hidden items-end gap-3 sm:flex lg:justify-end">
-            <div className="relative mb-10 max-w-[230px] rounded-2xl border bg-card/90 p-3.5 text-sm shadow-sm backdrop-blur">
-              <span className="absolute -right-[7px] bottom-6 size-3 rotate-45 border-r border-t bg-card" aria-hidden />
-              <div className="mb-0.5 text-[11px] font-semibold uppercase tracking-wider text-violet">Lexi</div>
-              {lexiText}
-            </div>
-            <Lexi mood={line.mood} size="lg" />
-          </div>
         </div>
         <div className="grid grid-cols-2 border-t md:grid-cols-4">
           <HeroStat label={tr('Цель {0}', trackName)} value={String(tp.target)} hint={tr('шкала {0}–{1}', tp.prediction.min, tp.prediction.max)} />
@@ -148,7 +143,7 @@ export default function Dashboard() {
             </RingProgress>
             <div>
               <div className="text-xs text-muted-foreground">{tp.prediction.label}</div>
-              <div className={cn('text-sm font-medium', gap <= 0 ? 'text-success' : '')}>{gap <= 0 ? tr('Цель достигнута') : tp.track === 'ielts' ? tr('ещё +{0} band', gap) : tr('ещё +{0} {1}', gap, plural(gap, ['балл', 'балла', 'баллов']))}</div>
+              <div className={cn('text-sm font-medium', gap <= 0 ? 'text-success' : '')}>{gap <= 0 ? tr('Цель достигнута') : tr('ещё +{0} {1}', gap, plural(gap, ['балл', 'балла', 'баллов']))}</div>
               {!tp.prediction.enoughData && <div className="text-[11px] text-warning">{tr('мало данных')}</div>}
             </div>
           </div>
@@ -172,7 +167,7 @@ export default function Dashboard() {
         <StatCard icon={Gauge} label={tr('Верных ответов')} value={`${Math.round(stats.accuracy * 100)}%`} hint={tr('{0} верно', fmtNum(stats.correct))} />
         <StatCard icon={Flame} label={tr('Серия')} value={tr('{0} дн.', stats.streak)} hint={tr('рекорд {0}', stats.longestStreak)} />
         <StatCard icon={Clock} label={tr('За неделю')} value={tr('{0} ч', stats.weekHours.toFixed(1))} hint={tr('план выполнен на {0}%', stats.weeklyCompletion)} />
-        <StatCard icon={Sparkles} label={tr('Опыт')} value={fmtNum(stats.xp)} hint="XP" />
+        <StatCard icon={Star} label={tr('Опыт')} value={fmtNum(stats.xp)} hint="XP" />
         <Link to="/achievements" className="block">
           <Card className="card-hover h-full p-4">
             <div className="text-xs text-muted-foreground">{tr('Уровень')}</div>
@@ -211,7 +206,7 @@ export default function Dashboard() {
                   <LineChart data={history} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                     <CartesianGrid vertical={false} />
                     <XAxis dataKey="label" {...axisProps} minTickGap={24} />
-                    <YAxis domain={tp.track === 'ielts' ? [0, 9] : [Math.max(tp.prediction.min, Math.min(...history.map((h) => h.score)) - (tp.track === 'sat' ? 100 : 10)), tp.prediction.max]} {...axisProps} />
+                    <YAxis domain={[Math.max(tp.prediction.min, Math.min(...history.map((h) => h.score)) - (tp.track === 'sat' ? 100 : 10)), tp.prediction.max]} {...axisProps} />
                     <Tooltip content={<ChartTooltip fmt={(v) => tr('{0} баллов', v)} />} />
                     <ReferenceLine y={tp.target} stroke={CHART.c3} strokeDasharray="5 4" strokeWidth={1.5} />
                     <Line type="monotone" dataKey="score" name={tr('Прогноз')} stroke={CHART.c1} strokeWidth={2} dot={false} activeDot={{ r: 5, strokeWidth: 2, stroke: 'hsl(var(--card))' }} />

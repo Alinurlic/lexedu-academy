@@ -24,13 +24,6 @@ describe('Gemini', async () => {
     expect(body.contents.map((c: { role: string }) => c.role)).toEqual(['user', 'model', 'user']);
     expect(body.systemInstruction.parts[0].text).toContain('Имя: Тест');
   });
-  it('оценка эссе: band пересчитывается', async () => {
-    const f = ok(JSON.stringify({ band: 9, criteria: { task: 6.3, coherence: 6, lexical: 5.5, grammar: 6 }, strengths: ['a'], improvements: ['b'], summary: 'c' }));
-    const r = await (await mod.__test.viaGemini({ action: 'grade', task: 'writing2', prompt: 'Discuss both views', answer: 'word '.repeat(260) }, f)).json();
-    expect(r.criteria.task).toBe(6.5);
-    expect(r.band).toBe(6);
-    expect(JSON.parse((f.mock.calls[0] as unknown as [string, RequestInit])[1].body as string).generationConfig.responseMimeType).toBe('application/json');
-  });
   it('генерация: отбрасывает некорректные задания', async () => {
     const q = (o: string[], i: number) => ({ question: 'Q', options: o, correctIndex: i, explanation: 'E', difficulty: 'easy' });
     const f = ok(JSON.stringify({ questions: [q(['a', 'b', 'c', 'd'], 1), q(['a', 'a', 'c', 'd'], 0), q(['a', 'b', 'c'], 0), q(['a', 'b', 'c', 'd'], 7)] }));

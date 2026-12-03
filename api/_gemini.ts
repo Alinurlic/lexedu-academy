@@ -105,22 +105,6 @@ async function callOnce(model: string, opts: GeminiOpts): Promise<string> {
   return text;
 }
 
-export const GRADE_SCHEMA: GSchema = {
-  type: 'OBJECT',
-  properties: {
-    band: { type: 'NUMBER' },
-    criteria: {
-      type: 'OBJECT',
-      properties: { task: { type: 'NUMBER' }, coherence: { type: 'NUMBER' }, lexical: { type: 'NUMBER' }, grammar: { type: 'NUMBER' } },
-      required: ['task', 'coherence', 'lexical', 'grammar'],
-    },
-    strengths: { type: 'ARRAY', items: { type: 'STRING' } },
-    improvements: { type: 'ARRAY', items: { type: 'STRING' } },
-    summary: { type: 'STRING' },
-  },
-  required: ['band', 'criteria', 'strengths', 'improvements', 'summary'],
-};
-
 export const GENERATED_SCHEMA: GSchema = {
   type: 'OBJECT',
   properties: {

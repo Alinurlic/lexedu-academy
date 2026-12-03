@@ -24,7 +24,7 @@ export const DEFAULT_PROFILE: Profile = {
   examDate: `${new Date().getMonth() >= 6 ? new Date().getFullYear() + 1 : new Date().getFullYear()}-06-15`,
   dailyGoalMin: 90,
   dailyQuestionGoal: 40,
-  theme: 'dark',
+  theme: 'light',
   language: 'ru',
   notifications: { reminders: true, achievements: true, weeklyReport: true },
   sidebarCollapsed: false,

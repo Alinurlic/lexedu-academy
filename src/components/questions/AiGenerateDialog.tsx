@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Wand2 } from 'lucide-react';
 import { Badge, Button, Dialog, Label, Select } from '@/components/ui';
 import { SUBJECTS, SUBJECT_MAP } from '@/data/subjects';
 import { aiGenerateQuestions, aiStatus, type AiStatus, type GeneratedQuestion } from '@/lib/ai';
@@ -90,7 +90,7 @@ export function AiGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
             <div className="sm:col-span-2">
               <Label htmlFor="ag-s">Предмет</Label>
               <Select id="ag-s" value={subject} onChange={(e) => (setSubject(e.target.value as SubjectId), setTopic(SUBJECT_MAP[e.target.value as SubjectId].topics[0].id))}>
-                {SUBJECTS.filter((s) => s.id !== 'ielts-writing' && s.id !== 'ielts-speaking' && s.id !== 'ielts-listening').map((s) => (
+                {SUBJECTS.map((s) => (
                   <option key={s.id} value={s.id}>
                     {s.name}
                   </option>
@@ -127,7 +127,7 @@ export function AiGenerateDialog({ open, onClose }: { open: boolean; onClose: ()
             </div>
             <div className="flex items-end sm:col-span-2">
               <Button onClick={run} loading={busy} className="w-full">
-                <Sparkles /> Сгенерировать
+                <Wand2 /> Сгенерировать
               </Button>
             </div>
           </div>

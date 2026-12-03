@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Check, Sparkles } from 'lucide-react';
+import { Check, Star } from 'lucide-react';
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle, Progress } from '@/components/ui';
 import { AchievementBadge, TIER_LABEL } from '@/components/AchievementUnlock';
 import { ACHIEVEMENTS, LEVELS, LEVEL_RU, XP } from '@/data/gamification';
@@ -67,7 +67,7 @@ export default function Achievements() {
                 {lvl.current.name} <span className="text-base font-normal text-muted-foreground">· {LEVEL_RU[lvl.current.name]}</span>
               </div>
               <div className="mt-3">
-                <Progress value={lvl.progress * 100} className="h-2" indicatorClassName="bg-gradient-to-r from-primary to-violet" />
+                <Progress value={lvl.progress * 100} className="h-2" indicatorClassName="bg-primary" />
                 <div className="mt-1.5 flex justify-between text-xs text-muted-foreground tabular">
                   <span>{fmtNum(stats.xp)} XP</span>
                   <span>{lvl.next ? `${fmtNum(lvl.next.minXp)} XP — ${lvl.next.name}` : tr('Максимум')}</span>
@@ -212,7 +212,7 @@ export default function Achievements() {
               .slice(0, 15)
               .map((e) => (
                 <div key={e.id} className="flex items-center gap-3 p-3 text-sm">
-                  <Sparkles className="size-4 text-violet" />
+                  <Star className="size-4 text-violet" />
                   <span className="flex-1">{tr(e.reason)}</span>
                   <span className="text-xs text-muted-foreground">{fmtDateTime(e.date)}</span>
                   <span className="w-16 text-right font-semibold tabular text-violet">+{fmtNum(e.amount)}</span>

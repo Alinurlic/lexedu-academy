@@ -33,7 +33,6 @@ import { DEFAULT_EXAM_FORMAT, EMPTY_TAXONOMY, SUBJECTS, applyTaxonomy } from '@/
 import { DEFAULT_PROFILE, NEW_PROFILE, generateDemo } from '@/lib/demo';
 import { addDays, dayKey, daysBetween, fromKey, startOfWeek } from '@/lib/date';
 import { weeklyGoals } from '@/lib/weeklyGoals';
-import { scoreFull } from '@/lib/exam';
 import { computeStreak, predictScore, subjectSummary } from '@/lib/analytics';
 import { dailyGoals } from '@/lib/dailyGoals';
 import { uid } from '@/lib/utils';
@@ -94,8 +93,6 @@ export interface PersistedState {
   weekly: WeeklyGoalState;
   adminPinHash: string | null;
   lastSyncAt: string | null;
-  /** Эссе и ответы Speaking из «Студии» с оценкой ИИ или самооценкой */
-  essayAttempts: EssayAttempt[];
 }
 
 export interface LocalReport {
@@ -105,17 +102,6 @@ export interface LocalReport {
   comment?: string;
   date: string;
   status: 'new' | 'fixed' | 'hidden' | 'rejected';
-}
-
-export interface EssayAttempt {
-  id: string;
-  questionId: string;
-  text: string;
-  date: string;
-  band: number | null;
-  feedback?: string;
-  criteria?: Record<string, number>;
-  source: 'ai' | 'self';
 }
 
 export type QuestionBankSlice = Pick<PersistedState, 'customQuestions' | 'questionOverrides' | 'deletedQuestionIds'>;
@@ -154,8 +140,6 @@ interface Actions {
   setTaxonomy: (t: Taxonomy) => void;
   setAdminPinHash: (h: string | null) => void;
   deleteExam: (id: string) => void;
-  gradeEssay: (examId: string, questionId: string, grade: { band?: number; feedback?: string; self?: boolean }) => void;
-  addEssayAttempt: (a: Omit<EssayAttempt, 'id' | 'date'>) => void;
   // ассистент
   addChatMessages: (m: ChatMessage[]) => void;
   clearChat: () => void;
@@ -216,7 +200,6 @@ function emptyState(profile: Profile = DEFAULT_PROFILE): PersistedState {
     weekly: { week: dayKey(startOfWeek()), rewarded: [] },
     adminPinHash: null,
     lastSyncAt: null,
-    essayAttempts: [],
   };
 }
 
@@ -316,8 +299,33 @@ function evaluateAchievements(s: PersistedState): string[] {
 const PERSISTED_KEYS: (keyof PersistedState)[] = [
   'profile', 'attempts', 'sessions', 'exams', 'mistakes', 'bookmarks', 'tasks', 'daily', 'xp', 'xpEvents', 'achievements',
   'notifications', 'customQuestions', 'topicStatus', 'studyLog', 'lastStreakAward', 'lastReminderDay', 'dataMode',
-  'questionOverrides', 'deletedQuestionIds', 'taxonomy', 'examFormat', 'assistantHistory', 'chatThreads', 'activeChatId', 'localReports', 'weekly', 'adminPinHash', 'lastSyncAt', 'essayAttempts',
+  'questionOverrides', 'deletedQuestionIds', 'taxonomy', 'examFormat', 'assistantHistory', 'chatThreads', 'activeChatId', 'localReports', 'weekly', 'adminPinHash', 'lastSyncAt',
 ];
+
+/**
+ * IELTS убран из платформы: из сохранённых данных (браузер, облако, резервная копия)
+ * выбрасываем всё, что к нему относилось, чтобы старые записи не ломали интерфейс.
+ */
+const isIelts = (x: unknown) => typeof x === 'string' && x.startsWith('ielts-');
+const IELTS_Q = /^(ir|il|iw|is)-\d/;
+export function withoutIelts<T extends Partial<PersistedState>>(s: T): T {
+  const out = { ...s } as T & { essayAttempts?: unknown };
+  delete out.essayAttempts;
+  if (out.profile) {
+    const tracks = { ...(out.profile.tracks ?? {}) } as Record<string, unknown>;
+    delete tracks.ielts;
+    out.profile = { ...out.profile, tracks: tracks as Profile['tracks'], activeTrack: (out.profile.activeTrack as string) === 'ielts' ? 'ent' : out.profile.activeTrack };
+  }
+  if (out.attempts) out.attempts = out.attempts.filter((a) => !isIelts(a.subject));
+  if (out.sessions) out.sessions = out.sessions.filter((x) => !isIelts(x.subject));
+  if (out.exams) out.exams = out.exams.filter((e) => (e.config?.track as string) !== 'ielts' && !e.config?.sections?.some((x) => isIelts(x.subject)));
+  if (out.mistakes) out.mistakes = out.mistakes.filter((m) => !IELTS_Q.test(m.questionId));
+  if (out.bookmarks) out.bookmarks = out.bookmarks.filter((id) => !IELTS_Q.test(id));
+  if (out.tasks) out.tasks = out.tasks.filter((t) => !isIelts(t.subject));
+  if (out.customQuestions) out.customQuestions = out.customQuestions.filter((q) => !isIelts(q.subject));
+  if (out.questionOverrides) out.questionOverrides = Object.fromEntries(Object.entries(out.questionOverrides).filter(([, q]) => !isIelts(q.subject)));
+  return out;
+}
 
 export function pickPersisted(s: PersistedState): PersistedState {
   const out = {} as Record<string, unknown>;
@@ -431,7 +439,7 @@ export const useAppStore = create<AppState>()(
         recordExam: (exam) => {
           const result: ExamResult = { ...exam, id: uid('e') };
           const qmap = questionById(get());
-          // эссе (IELTS Writing) не попадают в попытки и тетрадь ошибок — они оцениваются отдельно
+          // эссе не попадают в попытки и тетрадь ошибок
           const answers: SessionAnswer[] = exam.questionIds.filter((id) => qmap.get(id)?.type !== 'essay').map((id) => {
             const q = qmap.get(id);
             const ans = exam.answers[id] ?? null;
@@ -576,19 +584,6 @@ export const useAppStore = create<AppState>()(
         },
         setAdminPinHash: (h) => set({ adminPinHash: h }),
         deleteExam: (id) => set({ exams: get().exams.filter((e) => e.id !== id) }),
-        gradeEssay: (examId, questionId, grade) => {
-          const qmap = questionById(get());
-          set({
-            exams: get().exams.map((e) => {
-              if (e.id !== examId) return e;
-              const essays = { ...(e.essays ?? {}), [questionId]: grade };
-              const modules = e.modules ?? [{ title: e.config.title, subject: e.config.sections[0]?.subject ?? 'math', questionIds: e.questionIds }];
-              const sc = scoreFull(e.config, modules, e.answers, qmap, essays);
-              return { ...e, essays, score: sc.score, maxScore: sc.maxScore, sectionScores: sc.sectionScores, scaled: sc.scaled };
-            }),
-          });
-        },
-        addEssayAttempt: (a) => set({ essayAttempts: [...get().essayAttempts, { ...a, id: uid('ess'), date: new Date().toISOString() }].slice(-100) }),
         addChatMessages: (m) =>
           set((st) => {
             let threads = st.chatThreads;
@@ -695,6 +690,7 @@ export const useAppStore = create<AppState>()(
       migrate: (persisted) => ({ ...emptyState(), ...(persisted as Partial<PersistedState>) }) as unknown as AppState,
       onRehydrateStorage: () => (state) => {
         if (!state) return;
+        Object.assign(state, withoutIelts(state));
         applyTaxonomy(state.taxonomy ?? EMPTY_TAXONOMY);
         // Миграция старой одиночной переписки в список чатов
         if ((!state.chatThreads || state.chatThreads.length === 0) && state.assistantHistory?.length) {
@@ -716,7 +712,8 @@ function keepAdmin(s: PersistedState) {
 }
 
 function parseImport(data: unknown): Partial<PersistedState> | null {
-  const root = (data && typeof data === 'object' && 'state' in data ? (data as { state: unknown }).state : data) as unknown;
+  const raw = (data && typeof data === 'object' && 'state' in data ? (data as { state: unknown }).state : data) as unknown;
+  const root = raw && typeof raw === 'object' ? withoutIelts(raw as Partial<PersistedState>) : raw;
   const res = importSchema.safeParse(root);
   if (!res.success) return null;
   return res.data as unknown as Partial<PersistedState>;

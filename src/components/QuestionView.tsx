@@ -321,7 +321,7 @@ function EssayInput({ value, onChange, disabled, minWords }: { value: string; on
   );
 }
 
-/** Простая таблица из markdown-строк вида | a | b | (для IELTS Writing Task 1). */
+/** Простая таблица из markdown-строк вида | a | b | (задания с таблицей). */
 function MarkdownTable({ text }: { text: string }) {
   const lines = text.split('\n').filter((l) => l.trim().startsWith('|') && !/^\|\s*-/.test(l.trim()));
   if (lines.length < 2) return null;
@@ -349,7 +349,7 @@ function MarkdownTable({ text }: { text: string }) {
 const played = new Set<string>();
 
 /**
- * Озвучка IELTS Listening синтезатором речи браузера (английский голос).
+ * Озвучка аудирования синтезатором речи браузера (английский голос).
  * Как на реальном экзамене, запись в режиме теста можно прослушать один раз; после проверки — сколько угодно.
  */
 function AudioPlayer({ script, groupKey, reveal }: { script: string; groupKey: string; reveal?: boolean }) {

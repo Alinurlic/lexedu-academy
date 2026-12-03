@@ -61,11 +61,6 @@ const SCALE: Record<Track, { min: number; max: number; step: number; placeholder
   }, get lastHint() {
     return tr('Последний результат SAT или Bluebook (400–1600)');
   } },
-  ielts: { min: 0, max: 9, step: 0.5, get placeholder() {
-    return tr('например, 6.0');
-  }, get lastHint() {
-    return tr('Последний overall band IELTS (0–9)');
-  } },
 };
 
 const LEVELS: Level[] = ['beginner', 'elementary', 'intermediate', 'upper', 'advanced'];
@@ -84,7 +79,7 @@ export default function Onboarding() {
   const [entLang, setEntLang] = useDraft<'ru' | 'kk'>('entLang', profile.entLang ?? 'ru');
   const [data, setData] = useDraft<Record<Track, TrackProfile & { lastInput: string; never: boolean }>>('data', () => {
     const out = {} as Record<Track, TrackProfile & { lastInput: string; never: boolean }>;
-    for (const t of ['ent', 'sat', 'ielts'] as Track[]) {
+    for (const t of ['ent', 'sat'] as Track[]) {
       const year = new Date().getMonth() >= 6 ? new Date().getFullYear() + 1 : new Date().getFullYear();
       out[t] = { ...TRACK_DEFAULTS[t], enabled: t === 'ent', examDate: `${year}-${t === 'ent' ? '06-15' : t === 'sat' ? '05-02' : '04-18'}`, lastInput: '', never: true };
     }
@@ -119,7 +114,7 @@ export default function Onboarding() {
 
   const finish = () => {
     const out: Partial<Record<Track, TrackProfile>> = {};
-    for (const t of ['ent', 'sat', 'ielts'] as Track[]) {
+    for (const t of ['ent', 'sat'] as Track[]) {
       const d = data[t];
       out[t] = { enabled: tracks.includes(t), level: d.level, lastResult: d.never ? null : Number(d.lastInput.replace(',', '.')), lastResultDate: d.never ? null : d.lastResultDate, target: d.target, examDate: d.examDate };
     }
@@ -166,7 +161,7 @@ export default function Onboarding() {
                 <Lexi mood="reading" size="md" />
                 <div>
                   <h1 className="text-2xl font-semibold">{tr('Привет! Я Lexi.')}</h1>
-                  <p className="mt-1 text-muted-foreground">{tr('Помогу подготовиться к ЕНТ, SAT и IELTS. Расскажи немного о себе — это займёт минуту.')}</p>
+                  <p className="mt-1 text-muted-foreground">{tr('Помогу подготовиться к ЕНТ и SAT. Расскажи немного о себе — это займёт минуту.')}</p>
                 </div>
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -344,7 +339,7 @@ export default function Onboarding() {
                           </>
                         )}
                         {tr('. До экзамена')} {days > 0 ? tr('{0} {1} (≈{2} нед.)', days, plural(days, ['день', 'дня', 'дней']), weeks) : tr('дата не указана или прошла')}.
-                        {gap !== null && gap > 0 && days > 0 && <> {tr('Нужный темп: примерно +{0} {1} в неделю.', Math.round((gap / weeks) * 100) / 100, t === 'ielts' ? 'band' : tr('балла'))}</>}
+                        {gap !== null && gap > 0 && days > 0 && <> {tr('Нужный темп: примерно +{0} {1} в неделю.', Math.round((gap / weeks) * 100) / 100, tr('балла'))}</>}
                         {last === null && tr(' Начнём с диагностики: пройди короткую практику или пробный экзамен — и я построю точный прогноз.')}
                       </p>
                     </div>

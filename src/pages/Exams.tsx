@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { ArrowRight, BookOpen, ClipboardCheck, Clock, FileText, Headphones, Info, Layers, PenLine, Play, Settings2, Sigma } from 'lucide-react';
+import { ArrowRight, BookOpen, ClipboardCheck, Clock, FileText, Info, Layers, Play, Settings2, Sigma } from 'lucide-react';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, ConfirmDialog, EmptyState, Input, Label, Segmented, Select } from '@/components/ui';
 import { ChartTooltip, CHART, axisProps } from '@/components/charts';
 import { SubjectIcon } from '@/components/icons';
@@ -9,7 +9,7 @@ import { LexiBubble } from '@/components/lexi/Lexi';
 import { useAllQuestions, useAppStore, useEntLang, useStudyQuestions } from '@/store/useAppStore';
 import { useSession } from '@/store/session';
 import { SUBJECT_MAP, TRACKS, formatMax, subjectsOf } from '@/data/subjects';
-import { planEntFull, planIelts, planSat, planSimple, type ExamPlan } from '@/lib/exam';
+import { planEntFull, planSat, planSimple, type ExamPlan } from '@/lib/exam';
 import { useTrack } from '@/hooks/useTrack';
 import { fmtDate, fmtDateTime, fmtDuration } from '@/lib/date';
 import { cn, pct, plural } from '@/lib/utils';
@@ -53,20 +53,6 @@ const PRESETS: Record<Track, { id: Preset; icon: React.ComponentType<{ className
     return tr('2 модуля × 22 вопроса, по 35 минут');
   } },
   ],
-  ielts: [
-    { id: 'full', icon: ClipboardCheck, title: 'IELTS Academic', get desc() {
-    return tr('Listening + Reading + Writing (≈2 ч 30 мин)');
-  } },
-    { id: 'listening', icon: Headphones, title: 'Listening', get desc() {
-    return tr('4 части · 40 вопросов · озвучка');
-  } },
-    { id: 'reading', icon: BookOpen, title: 'Reading', get desc() {
-    return tr('3 текста · 40 вопросов · 60 минут');
-  } },
-    { id: 'writing', icon: PenLine, title: 'Writing', get desc() {
-    return tr('Task 1 + Task 2 · 60 минут');
-  } },
-  ],
 };
 
 export default function Exams() {
@@ -97,7 +83,6 @@ export default function Exams() {
 
   const plan: ExamPlan | null = useMemo(() => {
     if (track === 'sat') return planSat(questions, preset === 'rw' ? 'rw' : preset === 'math' ? 'math' : 'full');
-    if (track === 'ielts') return planIelts(questions, (['listening', 'reading', 'writing'].includes(preset) ? preset : 'full') as 'full');
     if (preset === 'full') return planEntFull(examFormat, profile.profileSubjects, questions, entLang);
     if (preset === 'profile') {
       const blocks = examFormat.blocks.filter((b) => b.slot !== 'fixed');
@@ -247,7 +232,6 @@ export default function Exams() {
               {track === 'ent' &&
                 tr('Формат «{0}»: {1} заданий, {2} мин, максимум {3} баллов. В профильных предметах: 25 заданий с одним ответом и 5 контекстных (по 1 баллу), 5 на соответствие и 5 с несколькими ответами (по 2 балла; при одной ошибке — 1 балл). Формат меняется в админ-панели.', tr(examFormat.name), examFormat.blocks.reduce((n, b) => n + b.questions, 0), examFormat.totalMinutes, formatMax(examFormat))}
               {track === 'sat' && tr('Digital SAT: два раздела по два модуля. Второй модуль адаптивный: он сложнее, если в первом вы ответили верно на 60% и больше. Между разделами — перерыв 10 минут. Итоговый балл приблизительный: официальная шкала College Board рассчитывается методом IRT.')}
-              {track === 'ielts' && tr('Listening озвучивается синтезатором речи браузера; запись можно прослушать один раз. Reading — 3 текста. Writing оценивается ИИ (если он подключён) или по критериям самооценки. Перевод сырых баллов в band — по распространённым таблицам.')}
             </p>
           </Card>
         </div>
@@ -269,7 +253,7 @@ export default function Exams() {
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{m.title}</span>
                         <span className="text-xs text-muted-foreground">
-                          {m.questionIds.length || (m.subject === 'sat-rw' ? 27 : 22)} {m.subject.startsWith('ielts-w') ? tr('задания') : tr('вопросов')}
+                          {m.questionIds.length || (m.subject === 'sat-rw' ? 27 : 22)} {tr('вопросов')}
                           {m.questionIds.length === 0 && tr(' · адаптивный')}
                           {m.breakBeforeSec ? tr(' · после перерыва') : ''}
                         </span>

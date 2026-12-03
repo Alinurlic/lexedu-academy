@@ -14,7 +14,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { betaZodOutputFormat } from '@anthropic-ai/sdk/helpers/beta/zod';
 import * as z from 'zod/v4';
 import { createClient } from '@supabase/supabase-js';
-import { GEMINI_KEY, GEMINI_MODEL, GENERATED_SCHEMA, GRADE_SCHEMA, GeminiError, gemini } from './_gemini.js';
+import { GEMINI_KEY, GEMINI_MODEL, GENERATED_SCHEMA, GeminiError, gemini } from './_gemini.js';
 import { EXPLAINER, EXPLAIN_SCHEMA, ExplainBody, ExplainOut, cleanResult, explainHash, explainPrompt, readCache, serviceClient, writeCache, type ExplainInput, type ExplainResult } from './_explain.js';
 
 const MODEL = process.env.LEXI_MODEL || 'claude-opus-5-5';
@@ -38,24 +38,18 @@ const json = (data: unknown, status = 200) => new Response(JSON.stringify(data),
 
 /* ---------------------------- системные промпты ---------------------------- */
 
-const TUTOR = `Ты — Lexi, ИИ-наставник платформы LexEdu Academy (маскот — лис в синем пиджаке). Помогаешь школьникам Казахстана готовиться к ЕНТ, а также к SAT и IELTS.
+const TUTOR = `Ты — Lexi, ИИ-наставник платформы LexEdu Academy (маскот — лис в синем пиджаке). Помогаешь школьникам Казахстана готовиться к ЕНТ, а также к SAT.
 
 Как отвечать:
-- Язык ответа — язык вопроса ученика (обычно русский; для SAT/IELTS можно давать примеры на английском).
+- Язык ответа — язык вопроса ученика (обычно русский или казахский; для SAT можно давать примеры на английском).
 - Объясняй понятно и по шагам, особенно в математике, физике и химии: сначала идея, затем вычисления, затем ответ и короткая проверка.
 - Если ученик просит решить задачу, сначала дай подсказку и спроси, хочет ли он полное решение, — кроме случаев, когда он явно просит полное решение.
 - Будь честен: если не уверен в факте (даты, нормы законодательства РК, формат экзамена), так и скажи и посоветуй сверить с учебником или официальным сайтом (testcenter.kz, collegeboard.org, ielts.org).
-- Не выдавай придуманные задания за официальные задания НЦТ, College Board или IELTS.
+- Не выдавай придуманные задания за официальные задания НЦТ или College Board.
 - Пиши кратко: обычно до 200 слов, без лишних вступлений. Можно использовать списки и простые формулы в тексте (x², √, ≤).
 - Поддерживай доброжелательно, но без лишних восклицаний.`;
 
-const GRADER = `You are an experienced IELTS examiner. Assess the candidate's response strictly according to the public IELTS band descriptors.
-Writing: Task Achievement/Task Response, Coherence and Cohesion, Lexical Resource, Grammatical Range and Accuracy.
-Speaking (transcript): Fluency and Coherence, Pronunciation (estimate cautiously from the transcript and say so), Lexical Resource, Grammatical Range and Accuracy — map them to the fields task, coherence, lexical, grammar in that order.
-Band per criterion: 0–9 in steps of 0.5. Overall band: average of the four criteria rounded to the nearest 0.5. Penalise responses that are under the minimum word count or off-topic.
-Write "summary", "strengths" and "improvements" in Russian so a Kazakhstani student can understand them; quote short examples from the response where helpful. Give 2–4 strengths and 3–5 concrete improvements.`;
-
-const GENERATOR = `Ты составляешь оригинальные учебные тестовые задания для подготовки к экзаменам (ЕНТ, SAT, IELTS).
+const GENERATOR = `Ты составляешь оригинальные учебные тестовые задания для подготовки к экзаменам (ЕНТ, SAT).
 Требования: ровно 4 варианта ответа, ровно один верный, правдоподобные неверные варианты, краткое объяснение решения.
 Факты должны быть общепринятыми и проверяемыми; если тема спорная — не используй её. Не копируй задания из официальных сборников.
 Язык заданий — как указано в запросе.`;
@@ -72,7 +66,6 @@ type UiLang = 'ru' | 'kk' | undefined;
 const tutorFor = (lang: UiLang) =>
   lang === 'kk' ? `${TUTOR}\n- Ученик выбрал казахский язык интерфейса: отвечай на казахском языке (термины можно дублировать по-русски в скобках), если ученик сам не пишет на другом языке.` : TUTOR;
 const analystFor = (lang: UiLang) => (lang === 'kk' ? ANALYST.replace('на русском языке', 'на казахском языке') : ANALYST);
-const graderFor = (lang: UiLang) => (lang === 'kk' ? GRADER.replace('in Russian so a Kazakhstani student', 'in Kazakh so a Kazakhstani student') : GRADER);
 
 /* ---------------------------- схемы ---------------------------- */
 
@@ -83,18 +76,10 @@ const ChatBody = z.object({
   context: z.string().max(6000).optional(),
   messages: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().min(1).max(4000) })).min(1).max(24),
 });
-const GradeBody = z.object({ action: z.literal('grade'), lang: UiLangField, task: z.enum(['writing1', 'writing2', 'speaking']), prompt: z.string().min(5).max(4000), answer: z.string().min(1).max(12000) });
 const GenerateBody = z.object({ action: z.literal('generate'), subject: z.string().max(80), topic: z.string().max(120), count: z.number().int().min(1).max(10), language: z.string().max(20), difficulty: z.string().max(20) });
 const AnalyzeBody = z.object({ action: z.literal('analyze'), lang: UiLangField, summary: z.string().min(20).max(8000) });
-const Body = z.discriminatedUnion('action', [ChatBody, GradeBody, GenerateBody, AnalyzeBody, ExplainBody]);
+const Body = z.discriminatedUnion('action', [ChatBody, GenerateBody, AnalyzeBody, ExplainBody]);
 
-const Grade = z.object({
-  band: z.number(),
-  criteria: z.object({ task: z.number(), coherence: z.number(), lexical: z.number(), grammar: z.number() }),
-  strengths: z.array(z.string()),
-  improvements: z.array(z.string()),
-  summary: z.string(),
-});
 const Generated = z.object({
   questions: z.array(z.object({ question: z.string(), options: z.array(z.string()), correctIndex: z.number().int(), explanation: z.string(), difficulty: z.enum(['easy', 'medium', 'hard']) })),
 });
@@ -131,21 +116,7 @@ export async function GET() {
 
 /* ---------------------------- общая постобработка ---------------------------- */
 
-const minWordsOf = (task: 'writing1' | 'writing2' | 'speaking') => (task === 'writing1' ? 150 : task === 'writing2' ? 250 : 0);
-const gradePrompt = (b: z.infer<typeof GradeBody>) => {
-  const minWords = minWordsOf(b.task);
-  const words = b.answer.trim().split(/\s+/).length;
-  return `Task type: ${b.task}${minWords ? ` (minimum ${minWords} words)` : ''}\nWord count: ${words}\n\nPROMPT:\n${b.prompt}\n\nCANDIDATE RESPONSE:\n${b.answer}`;
-};
 const generatePrompt = (b: z.infer<typeof GenerateBody>) => `Предмет: ${b.subject}\nТема: ${b.topic}\nКоличество: ${b.count}\nСложность: ${b.difficulty}\nЯзык заданий: ${b.language}`;
-
-function finishGrade(g: z.infer<typeof Grade>) {
-  // band пересчитываем сами по официальному правилу: среднее четырёх критериев, округление до 0,5
-  const half = (n: number) => Math.max(0, Math.min(9, Math.round(n * 2) / 2));
-  const criteria = { task: half(g.criteria.task), coherence: half(g.criteria.coherence), lexical: half(g.criteria.lexical), grammar: half(g.criteria.grammar) };
-  const band = half((criteria.task + criteria.coherence + criteria.lexical + criteria.grammar) / 4);
-  return json({ ...g, criteria, band });
-}
 
 function finishGenerate(out: z.infer<typeof Generated>, count: number) {
   const valid = out.questions.filter((q) => q.options.length === 4 && q.correctIndex >= 0 && q.correctIndex < 4 && new Set(q.options).size === 4).slice(0, count);
@@ -168,11 +139,6 @@ async function viaGemini(body: z.infer<typeof Body>, fetchImpl?: typeof fetch): 
       const out = ExplainOut.safeParse(JSON.parse(raw));
       const clean = out.success ? cleanResult(out.data) : null;
       return clean ? json(clean) : json({ error: 'Не удалось подготовить разбор, попробуйте ещё раз' }, 502);
-    }
-    if (body.action === 'grade') {
-      const raw = await gemini({ system: graderFor(body.lang), messages: [{ role: 'user', content: gradePrompt(body) }], schema: GRADE_SCHEMA, fetchImpl });
-      const g = Grade.safeParse(JSON.parse(raw));
-      return g.success ? finishGrade(g.data) : json({ error: 'Не удалось оценить ответ' }, 422);
     }
     const raw = await gemini({ system: GENERATOR, messages: [{ role: 'user', content: generatePrompt(body) }], schema: GENERATED_SCHEMA, fetchImpl });
     const out = Generated.safeParse(JSON.parse(raw));
@@ -266,19 +232,6 @@ export async function POST(req: Request) {
       const msg = await client.beta.messages.create({ model: MODEL, max_tokens: 4000, ...FALLBACK, output_config: { effort: 'medium' }, system: analystFor(body.lang), messages: [{ role: 'user', content: body.summary }] });
       if (msg.stop_reason === 'refusal') return json({ error: 'Не удалось составить план' }, 422);
       return json({ reply: textOf(msg.content) });
-    }
-    if (body.action === 'grade') {
-      const msg = await client.beta.messages.parse({
-        model: MODEL,
-        max_tokens: 8000,
-        ...FALLBACK,
-        output_config: { effort: 'medium', format: betaZodOutputFormat(Grade) },
-        system: graderFor(body.lang),
-        messages: [{ role: 'user', content: gradePrompt(body) }],
-      });
-      const g = msg.parsed_output;
-      if (msg.stop_reason === 'refusal' || !g) return json({ error: 'Не удалось оценить ответ' }, 422);
-      return finishGrade(g);
     }
     // generate
     const msg = await client.beta.messages.parse({

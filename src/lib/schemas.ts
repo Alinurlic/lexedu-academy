@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const subjectIdSchema = z.enum([
   'math', 'physics', 'geography', 'biology', 'chemistry', 'history', 'reading', 'mathlit', 'english', 'informatics',
   'worldhistory', 'law', 'russian', 'ruslit', 'kazakh', 'kazlit',
-  'sat-rw', 'sat-math', 'ielts-listening', 'ielts-reading', 'ielts-writing', 'ielts-speaking',
+  'sat-rw', 'sat-math',
 ]);
 const difficulty = z.enum(['easy', 'medium', 'hard']);
 const dayKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -52,7 +52,7 @@ export const profileSchema = z.object({
   language: z.enum(['ru', 'kk']),
   notifications: z.object({ reminders: z.boolean(), achievements: z.boolean(), weeklyReport: z.boolean() }),
   sidebarCollapsed: z.boolean(),
-  activeTrack: z.enum(['ent', 'sat', 'ielts']).optional(),
+  activeTrack: z.enum(['ent', 'sat']).optional(),
   tracks: z.any().optional(),
   onboarded: z.boolean().optional(),
   entLang: z.enum(['ru', 'kk']).optional(),

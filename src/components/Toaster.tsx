@@ -1,9 +1,9 @@
-import { CheckCircle2, Info, Sparkles, X, XCircle } from 'lucide-react';
+import { CheckCircle2, Info, Star, X, XCircle } from 'lucide-react';
 import { useToasts } from '@/store/toast';
 import { cn } from '@/lib/utils';
 import { tr } from '@/i18n';
 
-const ICON = { success: CheckCircle2, error: XCircle, info: Info, xp: Sparkles };
+const ICON = { success: CheckCircle2, error: XCircle, info: Info, xp: Star };
 const COLOR = { success: 'text-success', error: 'text-danger', info: 'text-primary', xp: 'text-violet' };
 
 export function Toaster() {

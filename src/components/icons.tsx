@@ -68,16 +68,16 @@ export function SubjectIcon({ subject, className, boxed = true }: { subject: Sub
 export function Logo({ collapsed }: { collapsed?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <span className="relative shrink-0 rounded-full bg-gradient-to-br from-primary to-violet p-[2px]">
+      <span className="relative shrink-0 rounded-full bg-primary p-[2px]">
         <LexiAvatar size={32} className="block" />
       </span>
       {!collapsed && (
         <div className="text-left leading-tight">
           <div className="text-[15px] font-semibold tracking-tight">
-            Lex<span className="bg-gradient-to-r from-primary to-violet bg-clip-text text-transparent">Edu</span>
+            Lex<span className="text-primary">Edu</span>
             <span className="ml-1 text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">Academy</span>
           </div>
-          <div className="text-[11px] text-muted-foreground">{tr('ЕНТ · SAT · IELTS')}</div>
+          <div className="text-[11px] text-muted-foreground">{tr('ЕНТ · SAT')}</div>
         </div>
       )}
     </div>

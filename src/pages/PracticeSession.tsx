@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CheckCircle2, Clock, Flag, RotateCcw, Sparkles, Target, Timer, X, XCircle } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Bookmark, BookmarkCheck, CheckCircle2, Clock, Flag, RotateCcw, Star, Target, Timer, X, XCircle } from 'lucide-react';
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, ConfirmDialog, EmptyState, Progress } from '@/components/ui';
 import { Explanation, QuestionMeta, QuestionView } from '@/components/QuestionView';
 import { Logo } from '@/components/icons';
@@ -306,7 +306,7 @@ function PracticeResults({ result, onAgain }: { result: PracticeSessionResult; o
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <Badge variant="violet">
-                  <Sparkles /> +{result.xpEarned} XP
+                  <Star /> +{result.xpEarned} XP
                 </Badge>
                 <Badge variant="outline">
                   <Clock /> {fmtDuration(result.durationSec)}

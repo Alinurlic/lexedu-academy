@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { Sparkles, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Download, Eye, Pencil, Plus, RotateCcw, Search, Trash2, Upload } from 'lucide-react';
+import { Wand2, Bookmark, BookmarkCheck, ChevronLeft, ChevronRight, Download, Eye, Pencil, Plus, RotateCcw, Search, Trash2, Upload } from 'lucide-react';
 import { Badge, Button, ConfirmDialog, Dialog, EmptyState, Input, Select } from '@/components/ui';
 import { SubjectIcon } from '@/components/icons';
 import { Explanation, QuestionMeta, QuestionView } from '@/components/QuestionView';
@@ -151,7 +151,7 @@ export function QuestionBankTable({ admin }: { admin?: boolean }) {
               }}
             />
             <Button variant="secondary" onClick={() => setAiOpen(true)}>
-              <Sparkles /> {tr('ИИ')}
+              <Wand2 /> {tr('ИИ')}
             </Button>
             <Button onClick={() => setEditing('new')}>
               <Plus /> {tr('Вопрос')}

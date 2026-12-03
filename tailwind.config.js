@@ -8,7 +8,8 @@ export default {
     container: { center: true, padding: '1rem' },
     extend: {
       fontFamily: {
-        sans: ['"Inter Variable"', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        sans: ['"Golos Text Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        display: ['"Rubik Variable"', '"Golos Text Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       colors: {
         border: 'hsl(var(--border) / <alpha-value>)',
@@ -29,7 +30,7 @@ export default {
         warning: 'hsl(var(--warning) / <alpha-value>)',
         danger: 'hsl(var(--danger) / <alpha-value>)',
       },
-      borderRadius: { xl: '14px', '2xl': '18px', lg: '12px', md: '10px', sm: '8px' },
+      borderRadius: { xl: '12px', '2xl': '14px', lg: '10px', md: '8px', sm: '6px' },
       keyframes: {
         'fade-up': { from: { opacity: '0', transform: 'translateY(6px)' }, to: { opacity: '1', transform: 'none' } },
         'pop': { '0%': { transform: 'scale(.6)', opacity: '0' }, '60%': { transform: 'scale(1.08)', opacity: '1' }, '100%': { transform: 'scale(1)' } },

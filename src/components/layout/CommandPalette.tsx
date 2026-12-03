@@ -45,7 +45,7 @@ export function CommandPalette({ open, onClose }: { open: boolean; onClose: () =
     return [
       ...NAV.map((n) => ({ id: `nav-${n.to}`, group: tr('Разделы'), title: n.label, subtitle: n.description, icon: n.icon, to: n.to, keywords: norm(n.label + ' ' + n.description) })),
       { id: 'act-practice', group: tr('Действия'), title: tr('Начать практику'), subtitle: tr('Быстрая сессия из 10 вопросов'), icon: Zap, to: '/practice', keywords: tr('начать практику тест сессия') },
-      { id: 'act-exam', group: tr('Действия'), title: tr('Начать пробный экзамен'), subtitle: tr('ЕНТ, SAT или IELTS — полный формат с таймером'), icon: Zap, to: '/exams', keywords: tr('пробный экзамен ент сат sat ielts айлтс тест') },
+      { id: 'act-exam', group: tr('Действия'), title: tr('Начать пробный экзамен'), subtitle: tr('ЕНТ или SAT — полный формат с таймером'), icon: Zap, to: '/exams', keywords: tr('пробный экзамен ент сат sat тест') },
       { id: 'act-review', group: tr('Действия'), title: tr('Повторить ошибки'), subtitle: tr('Режим повторения'), icon: Zap, to: '/mistakes?review=1', keywords: tr('повторить ошибки') },
       ...SUBJECTS.map((s) => ({ id: `subj-${s.id}`, group: tr('Предметы'), title: s.name, subtitle: tr('{0} тем', s.topics.length), icon: BookOpen, to: `/subjects/${s.id}`, keywords: norm(s.name) })),
       ...SUBJECTS.flatMap((s) =>

@@ -6,7 +6,6 @@ import { tr } from '@/i18n';
 export const TRACK_DEFAULTS: Record<Track, TrackProfile> = {
   ent: { enabled: true, level: 'intermediate', lastResult: null, lastResultDate: null, target: 120, examDate: '' },
   sat: { enabled: false, level: 'intermediate', lastResult: null, lastResultDate: null, target: 1400, examDate: '' },
-  ielts: { enabled: false, level: 'intermediate', lastResult: null, lastResultDate: null, target: 7, examDate: '' },
 };
 
 export function trackProfile(profile: Profile, track: Track): TrackProfile {
@@ -25,7 +24,7 @@ export function useTrack(): Track {
 }
 
 export function enabledTracks(profile: Profile): Track[] {
-  const list = (['ent', 'sat', 'ielts'] as Track[]).filter((t) => (t === 'ent' ? profile.tracks?.ent?.enabled !== false : profile.tracks?.[t]?.enabled));
+  const list = (['ent', 'sat'] as Track[]).filter((t) => (t === 'ent' ? profile.tracks?.ent?.enabled !== false : profile.tracks?.[t]?.enabled));
   return list.length ? list : ['ent'];
 }
 

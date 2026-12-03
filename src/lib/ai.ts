@@ -76,18 +76,6 @@ export function aiChat(messages: ChatTurn[], context: string) {
   return call<{ reply: string }>({ action: 'chat', messages, context, lang: uiLang() });
 }
 
-export interface WritingGrade {
-  band: number;
-  criteria: { task: number; coherence: number; lexical: number; grammar: number };
-  strengths: string[];
-  improvements: string[];
-  summary: string;
-}
-
-export function aiGradeWriting(task: 'writing1' | 'writing2' | 'speaking', prompt: string, answer: string) {
-  return call<WritingGrade>({ action: 'grade', task, prompt, answer, lang: uiLang() });
-}
-
 export interface GeneratedQuestion {
   question: string;
   options: string[];

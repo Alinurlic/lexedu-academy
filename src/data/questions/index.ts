@@ -9,7 +9,6 @@ import { BIOLOGY_QUESTIONS, CHEMISTRY_QUESTIONS, ENGLISH_QUESTIONS, INFORMATICS_
 import { ENT_EXTRA_QUESTIONS } from './entExtra';
 import { ENT_NEW_SUBJECTS } from './entNew';
 import { SAT_QUESTIONS } from './sat';
-import { IELTS_QUESTIONS } from './ielts';
 import { GENERATED_QUESTIONS } from './generated';
 import { ENT_HISTORY_QUESTIONS } from './entHistory';
 import { ENT_READING_QUESTIONS } from './entReading';
@@ -31,7 +30,6 @@ export const DEMO_QUESTIONS: Question[] = [
   ...ENT_EXTRA_QUESTIONS,
   ...ENT_NEW_SUBJECTS,
   ...SAT_QUESTIONS,
-  ...IELTS_QUESTIONS,
   ...ENT_HISTORY_QUESTIONS,
   ...ENT_READING_QUESTIONS,
   ...GENERATED_QUESTIONS,

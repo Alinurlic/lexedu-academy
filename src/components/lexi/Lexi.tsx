@@ -30,7 +30,7 @@ export function LexiAvatar({ size = 32, className }: { size?: number; className?
   const [failed, setFailed] = useState(false);
   if (failed)
     return (
-      <span className={cn('grid shrink-0 place-items-center rounded-full bg-gradient-to-br from-primary to-violet font-semibold text-white', className)} style={{ width: size, height: size, fontSize: size * 0.4 }} aria-hidden>
+      <span className={cn('grid shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground', className)} style={{ width: size, height: size, fontSize: size * 0.4 }} aria-hidden>
         L
       </span>
     );

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, Eye, Info, Loader2, MessageSquarePlus, Plus, RotateCcw, Send, Sparkles, Trash2, X } from 'lucide-react';
+import { ArrowRight, Check, Eye, Info, Loader2, MessageSquarePlus, Plus, RotateCcw, Send, Trash2, X, CircleCheck, Calculator, RefreshCw } from 'lucide-react';
 import { Badge, Button, Card, ConfirmDialog, Input } from '@/components/ui';
 import { Lexi, LexiAvatar } from '@/components/lexi/Lexi';
 import { SubjectIcon } from '@/components/icons';
@@ -136,7 +136,7 @@ export default function Assistant() {
             <Badge variant="outline">{tr('Проверяю ИИ…')}</Badge>
           ) : aiOn ? (
             <Badge variant="success" title={status.model}>
-              <Sparkles /> {tr('ИИ подключён')}
+              <CircleCheck /> {tr('ИИ подключён')}
             </Badge>
           ) : (
             <Badge variant="warning" title={status.reason}>
@@ -155,7 +155,7 @@ export default function Assistant() {
               <h2 className="mt-3 text-lg font-semibold">{tr('Привет, {0}! Я Lexi.', profile.name)}</h2>
               <p className="mt-1 max-w-md text-sm text-muted-foreground">
                 {aiOn
-                  ? tr('Задай вопрос по любому предмету ЕНТ, SAT или IELTS — объясню по шагам. Я вижу твою статистику и подскажу, что повторить.')
+                  ? tr('Задай вопрос по любому предмету ЕНТ или SAT — объясню по шагам. Я вижу твою статистику и подскажу, что повторить.')
                   : tr('Сейчас я работаю в демо-режиме: ИИ не подключён. Я решаю линейные и квадратные уравнения по шагам, объясняю твои ошибки, придумываю задачи с проверкой и подсказываю, что повторить.')}
               </p>
             </div>
@@ -212,7 +212,7 @@ export default function Assistant() {
       <div className="space-y-4 lg:col-span-2 xl:col-span-1">
         <Card className="p-4">
           <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
-            <Sparkles className="size-4 text-violet" /> {tr('Новая задача')}
+            <Calculator className="size-4 text-violet" /> {tr('Новая задача')}
           </div>
           <p className="mb-3 text-xs text-muted-foreground">{tr('Числа подбираются случайно, ответ и решение вычисляются.')}</p>
           <div className="flex flex-wrap gap-1.5">
@@ -354,7 +354,7 @@ function GeneratedCard({ card, onMore }: { card: Extract<NonNullable<ChatMessage
       )}
       <div className="mt-3 flex flex-wrap gap-2">
         <Button size="sm" variant="secondary" onClick={onMore}>
-          <Sparkles /> {tr('Ещё задачу')}
+          <RefreshCw /> {tr('Ещё задачу')}
         </Button>
         <Button
           size="sm"

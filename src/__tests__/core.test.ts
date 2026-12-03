@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_QUESTIONS, checkAnswer, parseNumeric, rightAnswer } from '@/data/questions';
 import { DEFAULT_EXAM_FORMAT, PROFILE_COMBOS, SUBJECT_MAP, TOPIC_MAP, formatMax } from '@/data/subjects';
-import { ieltsBand, ieltsOverall, planEntFull, planIelts, planSat, satModule2, satSectionScore, scoreExam, scoreFull } from '@/lib/exam';
+import { planEntFull, planSat, satModule2, satSectionScore, scoreExam, scoreFull } from '@/lib/exam';
 import { predictScore } from '@/lib/analytics';
 import { solveEquation } from '@/lib/assistant/solver';
 import { GENERATOR_LIST, generateTask } from '@/lib/assistant/generators';
@@ -119,18 +119,6 @@ describe('формат ЕНТ', () => {
     expect(m2.ids.some((id) => used.has(id))).toBe(false);
     expect(satSectionScore(54, 54, 'hard')).toBe(800);
     expect(satSectionScore(0, 54, 'easy')).toBe(200);
-  });
-  it('IELTS: 40/40 вопросов, перевод в band и округление итога', () => {
-    const plan = planIelts(DEMO_QUESTIONS, 'full');
-    expect(plan.modules.map((m) => m.questionIds.length)).toEqual([40, 40, 2]);
-    expect(ieltsBand('listening', 40)).toBe(9);
-    expect(ieltsBand('reading', 30)).toBe(7);
-    expect(ieltsBand('listening', 30)).toBe(7);
-    expect(ieltsOverall([6.5, 6.5, 5, 7])).toBe(6.5); // 6.25 → 6.5
-    expect(ieltsOverall([4, 3.5, 4, 4])).toBe(4); // 3.875 → 4
-    expect(ieltsOverall([6, 6, 6, 5.5])).toBe(6); // 5.875 → 6
-    expect(ieltsOverall([7, 7, 6.5, 6.5])).toBe(7); // 6.75 → 7
-    expect(ieltsOverall([6, 6, 6, 6.5])).toBe(6); // 6.125 → 6
   });
   it('прогноз учитывает изменённый формат', () => {
     const custom = { ...DEFAULT_EXAM_FORMAT, blocks: DEFAULT_EXAM_FORMAT.blocks.slice(0, 1) };

@@ -3,7 +3,7 @@ import { tr } from '@/i18n';
 
 /**
  * Язык заданий. ЕНТ сдают на русском или казахском (настройка «Язык сдачи ЕНТ»),
- * SAT, IELTS и английский язык — на английском. Языковые предметы имеют свой фиксированный язык.
+ * SAT и английский язык — на английском. Языковые предметы имеют свой фиксированный язык.
  */
 export type EntLang = 'ru' | 'kk';
 
@@ -22,13 +22,13 @@ export const LANG_SHORT: Record<QuestionLang, string> = { get ru() {
 
 export function questionLang(q: Pick<Question, 'lang' | 'subject'>): QuestionLang {
   if (q.lang) return q.lang;
-  if (q.subject === 'english' || q.subject.startsWith('sat-') || q.subject.startsWith('ielts-')) return 'en';
+  if (q.subject === 'english' || q.subject.startsWith('sat-')) return 'en';
   return FIXED[q.subject] ?? 'ru';
 }
 
 /** На каком языке ученик решает этот предмет. */
 export function studyLang(subject: SubjectId, entLang: EntLang): QuestionLang {
-  if (subject.startsWith('sat-') || subject.startsWith('ielts-')) return 'en';
+  if (subject.startsWith('sat-')) return 'en';
   return FIXED[subject] ?? entLang;
 }
 

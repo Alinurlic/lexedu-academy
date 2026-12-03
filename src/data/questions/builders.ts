@@ -27,9 +27,9 @@ function seededOrder(id: string, n: number): number[] {
 
 /**
  * В заданиях ЕНТ правильный ответ не должен стоять на одной и той же позиции,
- * поэтому варианты перемешиваются. В SAT/IELTS порядок сохраняется (True/False/Not Given и т. п.).
+ * поэтому варианты перемешиваются. В SAT порядок сохраняется, как в оригинальном формате.
  */
-const SHUFFLE = (subject: SubjectId) => !subject.startsWith('sat-') && !subject.startsWith('ielts-');
+const SHUFFLE = (subject: SubjectId) => !subject.startsWith('sat-');
 
 export function builders(subject: SubjectId, prefix: string) {
   let n = 0;

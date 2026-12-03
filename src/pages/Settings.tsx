@@ -16,13 +16,12 @@ import { LEVEL_LABEL, trackProfile } from '@/hooks/useTrack';
 import { tr } from '@/i18n';
 import { setUiLanguage } from '@/lib/uiLang';
 
-const TRACK_NAME: Record<Track, string> = { ent: 'ЕНТ (ҰБТ)', sat: 'SAT', ielts: 'IELTS Academic' };
+const TRACK_NAME: Record<Track, string> = { ent: 'ЕНТ (ҰБТ)', sat: 'SAT' };
 const TRACK_LIMITS: Record<Track, { min: number; max: number; step: number; unit: string }> = {
   ent: { min: 0, max: 140, step: 1, get unit() {
     return tr('из 140');
   } },
   sat: { min: 400, max: 1600, step: 10, unit: '400–1600' },
-  ielts: { min: 0, max: 9, step: 0.5, unit: 'band' },
 };
 const clampNum = (v: number, l: { min: number; max: number; step: number }) => {
   if (!Number.isFinite(v)) return l.min;
@@ -224,7 +223,7 @@ export default function Settings() {
           </Button>
         </CardHeader>
         <CardContent className="space-y-4">
-          {(['ent', 'sat', 'ielts'] as Track[]).map((t) => {
+          {(['ent', 'sat'] as Track[]).map((t) => {
             const tp = trackProfile(draft, t);
             const lim = TRACK_LIMITS[t];
             const set = (patch: Partial<TrackProfile>) =>

@@ -1,4 +1,4 @@
-import { PenLine, BarChart3, BookOpen, CalendarDays, ClipboardCheck, Database, LayoutDashboard, MessageCircleHeart, NotebookPen, Settings, ShieldCheck, Target, Trophy, type LucideIcon } from 'lucide-react';
+import { BarChart3, BookOpen, CalendarDays, ClipboardCheck, Database, LayoutDashboard, MessageCircleHeart, NotebookPen, Settings, ShieldCheck, Target, Trophy, type LucideIcon } from 'lucide-react';
 import { tr } from '@/i18n';
 
 export interface NavItem {
@@ -23,7 +23,7 @@ export const NAV: NavItem[] = [
   { to: '/exams', get label() {
     return tr('Пробные экзамены');
   }, icon: ClipboardCheck, get description() {
-    return tr('ЕНТ, SAT и IELTS по регламенту, с таймером');
+    return tr('ЕНТ и SAT по регламенту, с таймером');
   } },
   { to: '/subjects', get label() {
     return tr('Предметы');
@@ -39,9 +39,6 @@ export const NAV: NavItem[] = [
     return tr('Lexi-помощник');
   }, icon: MessageCircleHeart, get description() {
     return tr('Объяснения, решения и новые задачи');
-  }, group: 'tools' },
-  { to: '/studio', label: 'Writing & Speaking', icon: PenLine, get description() {
-    return tr('Эссе и устные ответы IELTS с оценкой');
   }, group: 'tools' },
   { to: '/questions', get label() {
     return tr('Банк вопросов');

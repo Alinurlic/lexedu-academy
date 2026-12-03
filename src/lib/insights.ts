@@ -40,7 +40,7 @@ export function buildInsights(track: Track, attempts: Attempt[], profile: Profil
     const weeksLeft = Math.max(0, days / 7);
     const projected = Math.min(pred.max, Math.max(pred.min, Math.round((pred.value + slopePerWeek * weeksLeft) * 2) / 2));
     const gap = Math.round((tp.target - pred.value) * 10) / 10;
-    const unit = track === 'ielts' ? 'band' : tr('балла');
+    const unit = tr('балла');
     if (days > 0 && gap > 0) {
       const need = Math.round((gap / Math.max(1, weeksLeft)) * 100) / 100;
       const ok = projected >= tp.target;
@@ -143,13 +143,12 @@ export function buildWeekPlan(track: Track, attempts: Attempt[], mistakesOpen: n
   const todayIdx = (new Date().getDay() + 6) % 7;
   const days = Array.from({ length: 7 - todayIdx }, (_, i) => dayKey(addDays(ws, todayIdx + i)));
   const tasks: Omit<StudyTask, 'id' | 'createdAt' | 'progress' | 'done'>[] = [];
-  const subjects = [...rel].filter((s) => s !== 'ielts-speaking' && s !== 'ielts-writing');
+  const subjects = [...rel];
   days.forEach((date, i) => {
     const w = weak[i % Math.max(1, weak.length)];
     if (w) tasks.push({ date, title: tr('{0}: 10 заданий', TOPIC_MAP[w.topicId]?.name), subject: w.subject, kind: 'questions', target: 10, priority: w.accuracy < 0.5 ? 'high' : 'medium', startTime: '17:00' });
     else tasks.push({ date, title: tr('{0}: 15 заданий', SUBJECT_MAP[subjects[i % subjects.length]].name), subject: subjects[i % subjects.length], kind: 'questions', target: 15, priority: 'medium', startTime: '17:00' });
     if (mistakesOpen > 0 && i % 2 === 0) tasks.push({ date, title: tr('Повторить ошибки'), kind: 'questions', target: Math.min(10, mistakesOpen), priority: 'medium', startTime: '18:00' });
-    if (track === 'ielts' && i % 3 === 1) tasks.push({ date, title: tr('IELTS Writing: одно эссе в Студии'), subject: 'ielts-writing', kind: 'custom', target: 1, priority: 'medium', startTime: '19:00' });
   });
   const examDay = days[days.length - 1];
   tasks.push({ date: examDay, title: tr('Пробный экзамен {0}', TRACKS.find((t) => t.id === track)!.name), kind: 'custom', target: 1, priority: 'high', startTime: '10:00' });
@@ -159,7 +158,7 @@ export function buildWeekPlan(track: Track, attempts: Attempt[], mistakesOpen: n
 /** Компактная сводка для ИИ (чат и персональный план). Без персональных данных, кроме имени. */
 export function studentSummary(profile: Profile, attempts: Attempt[], format: ExamFormat, mistakesOpen: number): string {
   const lines: string[] = [tr('Имя: {0}, класс: {1}', profile.name || tr('ученик'), profile.grade)];
-  for (const t of ['ent', 'sat', 'ielts'] as Track[]) {
+  for (const t of ['ent', 'sat'] as Track[]) {
     const tp = trackProfile(profile, t);
     if (t !== 'ent' && !tp.enabled) continue;
     const pred = predictTrack(t, attempts, profile, format);

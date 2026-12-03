@@ -17,19 +17,14 @@ export type SubjectId =
   | 'kazlit'
   // SAT
   | 'sat-rw'
-  | 'sat-math'
-  // IELTS
-  | 'ielts-listening'
-  | 'ielts-reading'
-  | 'ielts-writing'
-  | 'ielts-speaking';
+  | 'sat-math';
 
 /** Экзамен-трек академии. */
-export type Track = 'ent' | 'sat' | 'ielts';
+export type Track = 'ent' | 'sat';
 
 export type Difficulty = 'easy' | 'medium' | 'hard';
 
-/** Язык задания: ЕНТ сдают на русском или казахском; SAT, IELTS и английский — на английском. */
+/** Язык задания: ЕНТ сдают на русском или казахском; SAT и английский — на английском. */
 export type QuestionLang = 'ru' | 'kk' | 'en';
 
 /** Источник вопроса: демо (оригинальные учебные), пользовательские, официальные (только с указанием источника). */
@@ -48,7 +43,7 @@ interface QuestionBase {
   lang?: QuestionLang;
   question: string;
   passage?: string;
-  /** Скрипт аудиозаписи (IELTS Listening) — озвучивается синтезатором речи браузера */
+  /** Скрипт аудиозаписи (аудирование) — озвучивается синтезатором речи браузера */
   audio?: string;
   /** Группа заданий с общим текстом/записью — при сборке экзамена идут подряд */
   group?: string;
@@ -93,14 +88,14 @@ export interface MatchingQuestion extends QuestionBase {
   options: string[];
   correctAnswer: number[];
 }
-/** Короткий текстовый ответ (IELTS gap-fill). Принимаются перечисленные варианты. */
+/** Короткий текстовый ответ. Принимаются перечисленные варианты. */
 export interface TextQuestion extends QuestionBase {
   type: 'text';
   options?: undefined;
   correctAnswer: string[];
   wordLimit?: number;
 }
-/** Развёрнутый ответ (IELTS Writing / Speaking): оценивается ИИ или по критериям самооценки. */
+/** Развёрнутый ответ (эссе): в практику и пробники не попадает. */
 export interface EssayQuestion extends QuestionBase {
   type: 'essay';
   options?: undefined;
@@ -182,7 +177,7 @@ export interface ExamConfig {
   scoring?: 'ent' | 'flat';
 }
 
-/** Модуль экзамена с собственным таймером (SAT — 4 модуля, IELTS — секции). */
+/** Модуль экзамена с собственным таймером (SAT — 4 модуля, ЕНТ — один). */
 export interface ExamModule {
   id: string;
   title: string;
@@ -198,7 +193,7 @@ export interface ExamResult {
   id: string;
   config: ExamConfig;
   modules?: { title: string; subject: SubjectId; questionIds: string[]; adaptive?: 'easy' | 'hard' }[];
-  /** Итог по шкале трека: ЕНТ — баллы; SAT — 400–1600; IELTS — band 0–9 */
+  /** Итог по шкале трека: ЕНТ — баллы; SAT — 400–1600 */
   scaled?: { label: string; value: number; max: number; parts: { label: string; value: number; max: number }[]; note?: string };
   essays?: Record<string, { band?: number; feedback?: string; self?: boolean }>;
   startedAt: string;

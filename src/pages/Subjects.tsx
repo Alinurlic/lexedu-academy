@@ -18,7 +18,7 @@ export default function Subjects() {
   const questions = useStudyQuestions().list;
   const summaries = useMemo(() => SUBJECTS.map((s) => ({ s, sum: subjectSummary(s.id, attempts, questions, topicStatus), n: questions.filter((q) => q.subject === s.id).length })), [attempts, questions, topicStatus]);
 
-  const groups = track !== 'ent' ? [{ title: track === 'sat' ? tr('Разделы Digital SAT') : tr('Секции IELTS Academic'), items: summaries.filter((x) => x.s.track === track) }] : [
+  const groups = track !== 'ent' ? [{ title: tr('Разделы Digital SAT'), items: summaries.filter((x) => x.s.track === track) }] : [
     { title: tr('Обязательные предметы'), items: summaries.filter((x) => x.s.kind === 'mandatory') },
     { title: tr('Мои профильные предметы'), items: summaries.filter((x) => profile.profileSubjects.includes(x.s.id)) },
     { title: tr('Другие профильные предметы'), items: summaries.filter((x) => x.s.kind === 'profile' && x.s.track === 'ent' && !profile.profileSubjects.includes(x.s.id)) },
